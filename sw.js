@@ -1,0 +1,4 @@
+const C='front-1';self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET')return;const font=/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);if(u.origin!==location.origin&&!font)return;
+e.respondWith((async()=>{const c=await caches.open(C),old=await c.match(r,{ignoreSearch:!font});if(font&&old)return old;const net=fetch(r).then(x=>{if(x.ok||x.type==='opaque')c.put(r,x.clone());return x});if(!old)return net;
+return Promise.race([net.catch(()=>old),new Promise(k=>setTimeout(()=>k(old),4000))])})())});
