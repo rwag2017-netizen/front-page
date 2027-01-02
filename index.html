@@ -337,7 +337,7 @@ function audit(g,n=700){
 
 // Price history and charts. series() joins monthly averages, weekly and daily points, and the newest quotes.
 const U={yield:'%',stocks:'',oil:'$',bitcoin:'$',gold:'$',yen:''},NM={yield:'10-year Treasury yield',stocks:'S&P 500',oil:'Oil, US crude, per barrel',bitcoin:'Bitcoin',gold:'Gold, per ounce',yen:'Yen per dollar'};
-const RG=[['1M',31,'the last month'],['3M',92,'the last three months'],['6M',183,'the last six months'],['1Y',366,'the last year'],['5Y',1827,'the last five years'],['10Y',3653,'the last ten years'],['20Y',7305,'the last twenty years'],['Max',1e6,'']];
+const RG=[['1W',7,'the last week'],['1M',31,'the last month'],['3M',92,'the last three months'],['6M',183,'the last six months'],['1Y',366,'the last year'],['5Y',1827,'the last five years'],['10Y',3653,'the last ten years'],['20Y',7305,'the last twenty years'],['Max',1e6,'']];
 const DAY=864e5,rg=r=>RG.find(x=>x[0]===r);let PX=null,RNG='1Y';const SC={};
 const iso=t=>new Date(t).toISOString().slice(0,10);
 function series(id){if(SC[id])return SC[id];const out=[],m=PX?.m[id],d=PX?.d[id]||[],f=d[0]?T(d[0][0]):1/0;
@@ -356,7 +356,7 @@ function spark(id,r){const p=cut(id,r);if(p.length<2)return null;const [lo,hi]=h
 const ticks=(lo,hi,n)=>{const w=(hi-lo)/n||1,m=10**Math.floor(Math.log10(w)),s=[1,2,2.5,5,10].find(k=>k*m>=w)*m,o=[];for(let v=Math.ceil(lo/s)*s;v<=hi+1e-9;v+=s)o.push(+v.toFixed(6));return o};
 const xt=(a,b,n)=>{const o=[],d=(b-a)/DAY,A=new Date(a);if(d>1500){const st=[1,2,5,10,20].find(k=>d/365/k<=n)||20;for(let y=Math.ceil((A.getUTCFullYear()+.01)/st)*st;;y+=st){const t=Date.UTC(y,0,1);if(t>b)break;if(t>=a)o.push([t,String(y)])}}
  else if(d>75){const st=[1,2,3,6,12].find(k=>d/30.4/k<=n)||12;let y=A.getUTCFullYear(),m=A.getUTCMonth()+1;for(;;m++){const t=Date.UTC(y,m,1);if(t>b)break;const k=new Date(t);if(k.getUTCMonth()%st===0)o.push([t,k.toLocaleString('en-US',{timeZone:'UTC',month:'short'})+(k.getUTCMonth()===0||d>500?' '+k.getUTCFullYear():'')])}}
- else{const st=Math.max(1,Math.ceil(d/n/7))*7;for(let t=b-st*DAY;t>=a;t-=st*DAY)o.unshift([t,new Date(t).toLocaleString('en-US',{timeZone:'UTC',month:'short',day:'numeric'})])}return o};
+ else{const st=d<12?2:Math.max(1,Math.ceil(d/n/7))*7;for(let t=b-st*DAY;t>=a;t-=st*DAY)o.unshift([t,new Date(t).toLocaleString('en-US',{timeZone:'UTC',month:'short',day:'numeric'})])}return o};
 const small=()=>innerWidth<=620;
 // one or more lines on one axis. L=[{n,p,c,f}]
 function plot(L,o){const W=small()?innerWidth-40:o.w||760,H=small()?o.hs||250:o.h||340,l=6,R=small()?52:62,tp=o.ev?.length?(small()?22:40):14,bt=30,all=L.flatMap(x=>x.p),x0=Math.min(...L.map(x=>x.p[0][0])),x1=Math.max(...L.map(x=>x.p.at(-1)[0]));let lo=Math.min(...all.map(q=>q[1])),hi=Math.max(...all.map(q=>q[1]));const pd=(hi-lo)*.06||1;lo-=pd;hi+=pd;if(o.zero&&lo<0&&Math.min(...all.map(q=>q[1]))>=0)lo=0;
@@ -644,7 +644,7 @@ markets(id){const m=B.markets.find(x=>x.id===id);if(!PX)return E('div','',E('h1'
  if(m){const s=[...m.src,...(PX.src[id]||[])].filter((s,i,a)=>a.findIndex(z=>z.name===s.name)===i),rel=B.stories.filter(x=>x.mk===id);
   return E('div','',E('h1','pg',NM[id]),E('p','pv',E('b','',m.value),E('span',cls(m.dir),m.move),E('span','mute',m.asof)),priceChart(id,{title:false,hs:290}),E('p','bl',m.what),pts(m.read),rel.length?sec('In the news',E('div','ls',rel.map(x=>LENS==='jiang'&&J.stories.some(y=>y.id===x.id)?jcard(x,'h3'):card(x)))):'',PX.note?.[id]?E('p','mute small nt',PX.note[id]):'',sec('Sources',srcs(s)))}
  const list=E('div'),d=E('div','',E('h1','pg','Markets'),list,sec('Side by side',E('p','mute sub','Gain or loss since the start of the range. Choose up to three.'),compare()),E('p','mute small nt','Long history uses monthly averages. Newer points are weekly or daily. None of this is advice to buy or sell.'));
- const draw=()=>list.replaceChildren(E('p','mute sub2','Change over '+(BR==='Max'?'all recorded years':rg(BR)[2])),tabs(['1M','3M','1Y','5Y','Max'],BR,x=>{BR=x;draw()},'Time range'),E('div','ml',B.markets.map(m=>{const [c,q]=chg(m.id,cut(m.id,BR));return A('#markets-'+m.id,'',E('div','',E('b','',m.name),E('span','mute','Latest '+m.move)),spark(m.id,BR),E('div','r2',E('b','',m.value),E('span','cg '+hue(m.id,q),c)))})));draw();return d}};
+ const draw=()=>list.replaceChildren(E('p','mute sub2','Change over '+rg(BR)[2]),tabs(['1W','1M','3M','1Y','5Y'],BR,x=>{BR=x;draw()},'Time range'),E('div','ml',B.markets.map(m=>{const [c,q]=chg(m.id,cut(m.id,BR));return A('#markets-'+m.id,'',E('div','',E('b','',m.name),E('span','mute','Latest '+m.move)),spark(m.id,BR),E('div','r2',E('b','',m.value),E('span','cg '+hue(m.id,q),c)))})));draw();return d}};
 
 const JN=[['jiang','Front'],['players','Who runs it'],['world','How it works'],['past','History'],['forecasts','Next'],['markets','Markets'],['record','Track record']];
 const nav=(l,cur)=>$('nav').replaceChildren(...l.map(([h,t])=>{const a=A('#'+h,'',t);if(h===cur)a.setAttribute('aria-current','page');return a}));
@@ -656,7 +656,7 @@ const lensUI=()=>{const [v,id]=where(),on=LENS==='jiang',two=(v==='story'||v==='
 let HOLD=false;function route(top){if(!B||HOLD)return;const y=scrollY;if(!jroute(top)){const [v,id]=where(),k=V[v]?v:'front';$('when').href='#';show(k,id,top);nav([['','Front page'],['markets','Markets'],['calendar','Calendar'],['earlier','Earlier'],['andrei','Andrei'],['record','Track record']],k==='front'?'':k)}lensUI();if(top==null)scrollTo(0,y)}
 function old(){if(!B)return;const h=(Date.now()-new Date(B.checked))/HR;$('stale').hidden=h<2.5;$('stale').textContent='Last updated '+Math.round(h)+' hours ago. A scheduled update was missed, so check anything urgent.'}setInterval(old,6e4);
 let BR='1Y';
-function band(){if(!B)return;const R=['1M','3M','1Y','5Y','Max'];$('brg').replaceChildren(tabs(R,BR,x=>{BR=x;band();$('brg').querySelector('[aria-pressed=true]').focus()},'Time range for the prices'));
+function band(){if(!B)return;const R=['1W','1M','3M','1Y','5Y'];$('brg').replaceChildren(tabs(R,BR,x=>{BR=x;band();$('brg').querySelector('[aria-pressed=true]').focus()},'Time range for the prices'));
  $('board').replaceChildren(...B.markets.map(m=>{const a=A('#markets-'+m.id,'',E('span','nm',m.name));if(PX){const p=cut(m.id,BR),[c,d]=chg(m.id,p);a.append(spark(m.id,BR),E('b','',m.value),E('span','cg '+hue(m.id,d),c));a.title='Latest move '+m.move+'. '+m.asof}else a.append(E('b','',m.value));return E('li','',a)}))}
 const fresh=()=>{for(const k in SC)delete SC[k];if(HOLD)return;band();route()};
 function draw(b){if(b.v!==2)return;B=b;$('when').textContent=fd(b.updated,{weekday:'long',month:'long',day:'numeric'});$('upd').textContent='Updated '+fd(b.updated,{hour:'numeric',minute:'2-digit'})+' Central';old();fresh()}
