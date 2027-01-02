@@ -670,7 +670,9 @@ let BR='1Y';
 function band(){if(!B)return;const R=['1W','1M','3M','1Y','5Y'];$('brg').replaceChildren(tabs(R,BR,x=>{BR=x;band();$('brg').querySelector('[aria-pressed=true]').focus()},'Time range for the prices'));
  $('board').replaceChildren(...B.markets.map(m=>{const a=A('#markets-'+m.id,'',E('span','nm',m.name));if(PX){const p=cut(m.id,BR),[c,d]=chg(m.id,p);a.append(spark(m.id,BR),E('b','',m.value),E('span','cg '+hue(m.id,d),c));a.title='Latest move '+m.move+'. '+m.asof}else a.append(E('b','',m.value));return E('li','',a)}))}
 const fresh=()=>{for(const k in SC)delete SC[k];if(HOLD)return;band();route()};
-function draw(b){if(b.v!==2)return;B=b;$('when').textContent=fd(b.updated,{weekday:'long',month:'long',day:'numeric'});$('upd').textContent='Updated '+fd(b.updated,{hour:'numeric',minute:'2-digit'})+' Central';old();fresh()}
+/* by and cite arrive as positions in src (bi, ci). Open them once here. */
+function unpack(b){for(const s of [...b.stories,...b.earlier||[]]){const f=l=>l.map(u=>typeof u==='number'?s.src[u].url:u);if(s.bi){s.by=Object.fromEntries(Object.entries(s.bi).map(([k,l])=>[k,f(l)]));delete s.bi}if(s.ci){s.cite=Object.fromEntries(Object.entries(s.ci).map(([k,v])=>[k,v.map(f)]));delete s.ci}}}
+function draw(b){if(b.v!==2)return;unpack(b);B=b;$('when').textContent=fd(b.updated,{weekday:'long',month:'long',day:'numeric'});$('upd').textContent='Updated '+fd(b.updated,{hour:'numeric',minute:'2-digit'})+' Central';old();fresh()}
 // Back and forward. Each page keeps its place in the list and its scroll position, so going back lands where you were.
 let at=history.state?.i??0,far=Math.max(at,history.state?.far??0),swap=false;const spot={};
 const mark=()=>{try{history.replaceState({i:at,far},'')}catch{}};try{history.scrollRestoration='manual'}catch{}mark();
